@@ -1,6 +1,8 @@
 import AppKit
 import Combine
 
+/// Reports whether the pointer is inside a screen rect without receiving mouse events,
+/// so the overlay can expand on hover while staying click-through.
 @MainActor
 final class PointerTracker: ObservableObject {
     @Published private(set) var isInside = false

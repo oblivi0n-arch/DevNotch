@@ -1,6 +1,7 @@
 import Darwin
 import Foundation
 
+/// Reads a Terminal shell's working directory straight from the process table.
 enum ProcessInspector {
 
     static func currentWorkingDirectory(of pid: pid_t) -> String? {

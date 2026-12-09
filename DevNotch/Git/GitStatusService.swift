@@ -2,125 +2,15 @@ import Foundation
 import AppKit
 import Combine
 
-enum GitOperation: String, Equatable {
-    case none
-    case rebasing
-    case merging
-    case cherryPicking
-    case reverting
-    case bisecting
-    
-    var label: String? {
-        switch self {
-        case .none: return nil
-        case .rebasing: return "REBASING"
-        case .merging: return "MERGING"
-        case .cherryPicking: return "CHERRY-PICKING"
-        case .reverting: return "REVERTING"
-        case .bisecting: return "BISECTING"
-        }
-    }
-}
-
-struct RemoteBranchInfo: Equatable, Identifiable {
-    let name: String
-    let author: String
-    let relativeDate: String
-    let committedAt: Date
-    let sha: String
-    
-    var id: String { name }
-}
-
-struct FileCollision: Equatable, Identifiable {
-    let branch: String
-    let author: String
-    let files: [String]
-    
-    var id: String { branch }
-}
-
-struct GitStatus: Equatable {
-    var branch: String = ""
-    var stagedCount: Int = 0
-    var modifiedCount: Int = 0
-    var untrackedCount: Int = 0
-    var conflictedCount: Int = 0
-    var lastTag: String = ""
-    var repoPath: String = ""
-    var isValidRepo: Bool = false
-    var hasUpstream: Bool = false
-    var aheadCount: Int = 0
-    var behindCount: Int = 0
-    var operation: GitOperation = .none
-    var operationProgress: String = ""
-    var lastCommitSubject: String = ""
-    var lastCommitRelative: String = ""
-    var remoteBranches: [RemoteBranchInfo] = []
-    var collisions: [FileCollision] = []
-    
-    var totalChanges: Int {
-        stagedCount + modifiedCount + untrackedCount + conflictedCount
-    }
-    
-    var isDirty: Bool { totalChanges > 0 }
-    
-    var needsAttention: Bool {
-        conflictedCount > 0 || operation != .none || !collisions.isEmpty || (behindCount > 0 && isDirty)
-    }
-}
-
-enum GitCommitError: LocalizedError {
-    case noRepo
-    case emptyMessage
-    case writeFailed
-    case commitFailed(String)
-    
-    var errorDescription: String? {
-        switch self {
-        case .noRepo:
-            return "No active git repository"
-        case .emptyMessage:
-            return "Commit message is empty"
-        case .writeFailed:
-            return "Could not write the commit message to a temp file"
-        case .commitFailed(let details):
-            return details.isEmpty ? "git commit failed" : details
-        }
-    }
-}
-
-enum GitTagError: LocalizedError {
-    case noRepo
-    case emptyName
-    case invalidName(String)
-    case tagExists(String)
-    case writeFailed
-    case tagFailed(String)
-    
-    var errorDescription: String? {
-        switch self {
-        case .noRepo:
-            return "No active git repository"
-        case .emptyName:
-            return "Tag name is empty"
-        case .invalidName(let name):
-            return "\"\(name)\" is not a valid semantic version tag"
-        case .tagExists(let name):
-            return "Tag \"\(name)\" already exists"
-        case .writeFailed:
-            return "Could not write the tag message to a temp file"
-        case .tagFailed(let details):
-            return details.isEmpty ? "git tag failed" : details
-        }
-    }
-}
-
+/// Finds the repository behind the active Xcode or Terminal window, keeps `status`
+/// up to date through FSEvents and a periodic background fetch, and runs the
+/// commit and tag commands used by the assistant.
 final class GitStatusService: ObservableObject {
     static func isValidTagName(_ name: String) -> Bool {
         let pattern = #"^v?(0|[1-9]\d*)\.(0|[1-9]\d*)\.(0|[1-9]\d*)(-[0-9A-Za-z.-]+)?(\+[0-9A-Za-z.-]+)?$"#
         return name.range(of: pattern, options: .regularExpression) != nil
     }
+
     @Published private(set) var status = GitStatus()
     
     private let appModeService: AppModeService
@@ -145,7 +35,9 @@ final class GitStatusService: ObservableObject {
     init(appModeService: AppModeService) {
         self.appModeService = appModeService
     }
-    
+
+    // MARK: - Lifecycle
+
     func checkForActiveRepo() {
         recomputeActiveRepo()
     }
@@ -169,7 +61,9 @@ final class GitStatusService: ObservableObject {
         fetchTimer?.cancel()
         stopWatchingRepo()
     }
-    
+
+    // MARK: - Active repo detection
+
     private func recomputeActiveRepo() {
         dispatchPrecondition(condition: .onQueue(.main))
         
@@ -254,7 +148,9 @@ final class GitStatusService: ObservableObject {
         }
         return nil
     }
-    
+
+    // MARK: - Watching .git (FSEvents)
+
     private func watchRepo(at path: String) {
         stopWatchingRepo()
         
@@ -311,7 +207,9 @@ final class GitStatusService: ObservableObject {
         refreshWorkItem = item
         gitQueue.asyncAfter(deadline: .now() + 0.2, execute: item)
     }
-    
+
+    // MARK: - Status refresh
+
     private func refreshStatus(at path: String) {
         gitQueue.async { [weak self] in
             guard let self = self else { return }
@@ -435,7 +333,9 @@ final class GitStatusService: ObservableObject {
         
         return (.none, "")
     }
-    
+
+    // MARK: - Remote branches and collisions
+
     private func shortBranchName(_ ref: String) -> String {
         guard let slash = ref.firstIndex(of: "/") else { return ref }
         return String(ref[ref.index(after: slash)...])
@@ -598,7 +498,9 @@ final class GitStatusService: ObservableObject {
         process.waitUntilExit()
         watchdog.cancel()
     }
-    
+
+    // MARK: - Running git
+
     private static let gitExecutableURL: URL = {
         let candidates = ["/usr/bin/git", "/opt/homebrew/bin/git", "/usr/local/bin/git"]
         let path = candidates.first { FileManager.default.isExecutableFile(atPath: $0) } ?? "/usr/bin/git"
@@ -669,7 +571,9 @@ final class GitStatusService: ObservableObject {
             return ("", error.localizedDescription, -1)
         }
     }
-    
+
+    // MARK: - Parsing git output
+
     private func parseBranchName(from branchInfo: Substring) -> String {
         var name = branchInfo
         
@@ -735,7 +639,9 @@ final class GitStatusService: ObservableObject {
             }
         }
     }
-    
+
+    // MARK: - Commit and tag actions
+
     func stagedDiff() async -> String {
         await onGitQueue {
             guard let path = self.currentRepoPath else { return "" }

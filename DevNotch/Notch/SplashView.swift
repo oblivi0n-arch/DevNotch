@@ -1,5 +1,6 @@
 import SwiftUI
 
+/// Short intro animation shown when the overlay appears.
 struct SplashView: View {
     @Binding var isActive: Bool
 

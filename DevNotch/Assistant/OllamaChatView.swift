@@ -12,6 +12,7 @@ private struct Feedback {
     let isError: Bool
 }
 
+/// Popover with the commit and tag assistants.
 @MainActor
 struct OllamaChatView: View {
     @ObservedObject var gitService: GitStatusService

@@ -1,6 +1,6 @@
 # DevNotch
 
-> **Status: abandoned.** Not longer developed. An experiment, finished as far as it goes. Its Git panel idea lives on as one module of Ashira, my current (private) app.
+> **Status: abandoned.** No longer developed. An experiment, finished as far as it goes. Its Git panel idea lives on as one module of Ashira, my current (private) app.
 
 DevNotch is a macOS menu-bar app that turns the notch (or the top of the screen on Macs without one) into a live Git status panel, visible only while you're working in Xcode or Terminal. It can also draft Conventional Commits messages and release notes with a local model through [Ollama](https://ollama.com), so no code leaves your machine.
 
@@ -57,11 +57,12 @@ The path, host (default `http://localhost:11434`) and model can be changed throu
 
 ```
 DevNotch/
-├── App/        # entry point, AppDelegate (status item, popover, overlay window)
-├── Models/     # AppearanceSettings, GeneratedDrafts (commit / tag draft parsing)
-├── Services/   # GitStatusService, AppModeService, OllamaClient, OllamaLauncher
-├── Utilities/  # PointerTracker, ProcessInspector
-└── Views/      # NotchContentView, OllamaChatView, SettingsView, AboutView, SplashView
+├── App/        # entry point, AppDelegate (status item, popover, overlay window), frontmost-app tracking
+├── Notch/      # the notch panel: view, splash, screen metrics, hover tracking
+├── Git/        # GitStatusService, status model, errors, Terminal working-directory lookup
+├── Assistant/  # commit / tag assistant: Ollama client and launcher, drafts, release notes
+├── Settings/   # appearance settings and their window
+└── About/      # About window and contributors list
 ```
 
 - The status refreshes through **FSEvents** watching `.git`, with no polling.

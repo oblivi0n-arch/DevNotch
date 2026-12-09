@@ -46,6 +46,7 @@ enum OllamaError: LocalizedError {
     }
 }
 
+/// Minimal client for the local Ollama chat API.
 struct OllamaClient {
     var url: URL {
         let host = UserDefaults.standard.string(forKey: "ollamaHost") ?? OllamaDefaults.host

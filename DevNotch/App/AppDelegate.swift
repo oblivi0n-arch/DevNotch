@@ -2,6 +2,8 @@ import SwiftUI
 import AppKit
 import Combine
 
+/// Owns the menu-bar item, the commit-assistant popover and the click-through
+/// overlay window that hosts the notch panel.
 class AppDelegate: NSObject, NSApplicationDelegate {
     var window: NSWindow?
     var statusItem: NSStatusItem!

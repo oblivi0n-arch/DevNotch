@@ -12,6 +12,7 @@ nonisolated enum AppMode: Equatable {
     case neutral
 }
 
+/// Tracks the frontmost app and reports whether the user is in Xcode, Terminal or neither.
 final class AppModeService: ObservableObject {
     @Published private(set) var mode: AppMode = .neutral
 

@@ -1,5 +1,6 @@
 import Foundation
 
+/// Starts `ollama serve` on demand and stops it again, but only if DevNotch started it.
 @MainActor
 final class OllamaLauncher {
     static let shared = OllamaLauncher()

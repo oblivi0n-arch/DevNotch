@@ -7,11 +7,9 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		1118B9CE302A320E007FB91E /* Version.xcconfig in Resources */ = {isa = PBXBuildFile; fileRef = 1118B9CD302A320E007FB91E /* Version.xcconfig */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
-		1118B9CD302A320E007FB91E /* Version.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Version.xcconfig; sourceTree = "<group>"; };
 		1175F0C73022608800F39005 /* DevNotch.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = DevNotch.app; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
@@ -37,7 +35,6 @@
 		1175F0BE3022608800F39005 = {
 			isa = PBXGroup;
 			children = (
-				1118B9CD302A320E007FB91E /* Version.xcconfig */,
 				1175F0C93022608800F39005 /* DevNotch */,
 				1175F0C83022608800F39005 /* Products */,
 			);
@@ -116,7 +113,6 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				1118B9CE302A320E007FB91E /* Version.xcconfig in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -156,7 +152,6 @@
 /* Begin XCBuildConfiguration section */
 		1175F0D03022608900F39005 /* Debug */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1118B9CD302A320E007FB91E /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -220,7 +215,6 @@
 		};
 		1175F0D13022608900F39005 /* Release */ = {
 			isa = XCBuildConfiguration;
-			baseConfigurationReference = 1118B9CD302A320E007FB91E /* Version.xcconfig */;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
