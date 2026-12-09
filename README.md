@@ -2,7 +2,10 @@
 
 > **Status: abandoned.** No longer developed. An experiment, finished as far as it goes. Its Git panel idea lives on as one module of Ashira, my current (private) app.
 
-DevNotch is a macOS menu-bar app that turns the notch (or the top of the screen on Macs without one) into a live Git status panel, visible only while you're working in Xcode or Terminal. It can also draft Conventional Commits messages and release notes with a local model through [Ollama](https://ollama.com), so no code leaves your machine.
+DevNotch is a macOS app in two parts:
+
+- **Notch HUD:** an overlay on the notch (or a floating pill under the menu bar on Macs without one) showing the live Git status of the repository you're working in. It's visible only while Xcode or Terminal is in front.
+- **Menu-bar agent:** a menu-bar icon whose popover holds the Git panel: committing and tagging from the app, with commit messages and release notes drafted by a local model through [Ollama](https://ollama.com), so no code leaves your machine.
 
 ## Why it exists
 
@@ -12,6 +15,7 @@ It was an experiment: I wanted to see what a notch could do for a developer. I d
 
 - **Works:** the live Git status in the notch, finding the active repository, committing and tagging from the app.
 - **Unstable:** the AI assistant. The prompt isn't great (I wrote a better one later, in Ashira), and a small local model like `qwen2.5-coder:7b` is often not enough to understand a whole diff.
+- **Hardware:** built and tested on a MacBook Pro M4, which has the older notch, and on Macs without a notch, where the HUD floats under the menu bar instead. Newer MacBooks with a redesigned notch weren't planned for, and compatibility with them was never tested: it might work, or it might not.
 
 ## Features (as left)
 
@@ -55,15 +59,17 @@ The path, host (default `http://localhost:11434`) and model can be changed throu
 
 ## Architecture
 
-```
+<!-- quieta:architecture -->
+```text
 DevNotch/
-├── App/        # entry point, AppDelegate (status item, popover, overlay window), frontmost-app tracking
-├── Notch/      # the notch panel: view, splash, screen metrics, hover tracking
-├── Git/        # GitStatusService, status model, errors, Terminal working-directory lookup
-├── Assistant/  # commit / tag assistant: Ollama client and launcher, drafts, release notes
-├── Settings/   # appearance settings and their window
-└── About/      # About window and contributors list
+├── About/
+├── App/
+├── Assistant/
+├── Git/
+├── Notch/
+└── Settings/
 ```
+<!-- /quieta:architecture -->
 
 - The status refreshes through **FSEvents** watching `.git`, with no polling.
 - Terminal's working directory is read straight from the shell process (`proc_pidinfo` / `PROC_PIDVNODEPATHINFO`), not through AppleScript.
